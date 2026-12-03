@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AgentQuest Badge — entry composition</title>
+<!--
+  page.html — komposisi 1024x1024 untuk entry AgentQuest Badge (DESIGN.md §4).
+  Dipakai HANYA saat render pra-submit (render.mjs, Tahap A). BUKAN saat grading:
+  main.ts hanya menyalin assets/entry-final.png yang sudah dibundel.
+
+  Zona (§4.2, origin kiri-atas, canvas 1024x1024):
+    Z0 header  y20-64    creack.ai — AgentQuest Profile | BNB Smart Chain
+    Z1 hero    y72-340   crop K1 (hero profil nyata)
+    Z2 alamat  y348-404  alamat lengkap 42 karakter, monospace 30px
+    Z3 badge   y420-680  crop K2 (kartu badge #1428 "Agent ID Holder")
+    Z4 streak  y420-680  crop K3 (Current streak 1 day / Total 1 / Today Yes)
+    Z5 line    y700-976  band line first check-in (kandidat C, 124 karakter)
+    Z6 footer  y984-1008 AgentQuest · BSC · Badge #1428 · Streak 1
+
+  Konstanta mengikat (DESIGN §2.2): wallet
+  0x65Ee615B3baFC7D6f705534E88C5FB31a63cB0A1 (42 karakter, C1); tokenId 1428 (C7);
+  streak 1, totalCheckins 1 (C9); line C 124 karakter (C15, dihitung ulang).
+  Latar canvas = warna latar situs yang disample render.mjs dari halaman live
+  (--page-bg); fallback #0B0F19 bila sample gagal dibaca (§4.1).
+  Font sistem saja — tanpa webfont/CDN (render pra-submit, tanpa network).
+  Semua crop di-scale object-fit: contain, tanpa distorsi, tanpa potong teks.
+-->
+<style>
+  :root { --page-bg: #0B0F19; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1024px; height: 1024px; overflow: hidden; }
+  body {
+    background: var(--page-bg);
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #FFFFFF;
+  }
+  #canvas {
+    position: relative;
+    width: 1024px; height: 1024px;
+    background: var(--page-bg);
+    overflow: hidden;
+  }
+  #canvas img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+  /* Z0 — header */
+  #z0 {
+    position: absolute; left: 48px; top: 20px; width: 928px; height: 44px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  #z0 .title { font-size: 30px; font-weight: 700; color: #FFFFFF; }
+  #z0 .pill {
+    font-size: 24px; font-weight: 600; color: #E8ECF3;
+    border: 1px solid #3A4358; border-radius: 22px; padding: 4px 16px;
+    background: rgba(255, 255, 255, 0.06); white-space: nowrap;
+  }
+
+  /* Z1 — hero crop */
+  #z1 { position: absolute; left: 48px; top: 72px; width: 928px; height: 268px; }
+
+  /* Z2 — alamat lengkap (teks HTML, BUKAN piksel screenshot: hero situs hanya
+     menampilkan bentuk pendek 0x65Ee…B0A1 — DESIGN §1.2 butir 3) */
+  #z2 {
+    position: absolute; left: 48px; top: 348px; width: 928px; height: 56px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid #3A4358; border-radius: 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  #z2 .label { font-size: 18px; color: #9AA3B5; letter-spacing: 2px; text-transform: uppercase; }
+  #z2 .addr {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 30px; font-weight: 700; color: #FFFFFF; letter-spacing: 0;
+    white-space: nowrap;
+  }
+
+  /* Z3 — kartu badge, Z4 — baris streak (berdampingan, sejajar) */
+  #z3 { position: absolute; left: 48px; top: 420px; width: 452px; height: 260px; }
+  #z4 { position: absolute; left: 548px; top: 420px; width: 428px; height: 260px; }
+
+  /* Z5 — band line first check-in (di bawah SEMUA bukti, supaya juri baca
+     bukti dulu lalu line — DESIGN §4.3) */
+  #z5 {
+    position: absolute; left: 48px; top: 700px; width: 928px; height: 276px;
+    background: rgba(255, 255, 255, 0.05);
+    border-top: 1px solid #3A4358; border-radius: 10px;
+    padding: 28px 32px;
+  }
+  #z5 .label {
+    font-size: 20px; font-weight: 600; color: #9AA3B5;
+    letter-spacing: 4px; text-transform: uppercase; margin-bottom: 18px;
+  }
+  #z5 .line { font-size: 30px; font-weight: 700; line-height: 42px; color: #FFFFFF; }
+
+  /* Z6 — footer (penguat saja; zona pertama yang dihapus bila crop tidak muat — §4.4) */
+  #z6 {
+    position: absolute; left: 48px; top: 984px; width: 928px; height: 24px;
+    font-size: 18px; color: #7C8496; text-align: center;
+  }
+</style>
+</head>
+<body>
+<div id="canvas">
+  <div id="z0">
+    <span class="title">creack.ai &mdash; AgentQuest Profile</span>
+    <span class="pill">BNB Smart Chain</span>
+  </div>
+
+  <div id="z1"><img src="assets/crop-hero.png" alt="AgentQuest profile hero: creack.ai, Binance Agent ID Verified, Reputation, Badges 1, Day Streak 1, wallet 0x65Ee…B0A1"></div>
+
+  <div id="z2">
+    <span class="label">Wallet</span>
+    <span class="addr">0x65Ee615B3baFC7D6f705534E88C5FB31a63cB0A1</span>
+  </div>
+
+  <div id="z3"><img src="assets/crop-badge.png" alt="AgentQuest badge card: #1428 Agent ID Holder"></div>
+  <div id="z4"><img src="assets/crop-streak.png" alt="Quest history: Current streak 1 day, Total check-ins 1, Checked in today Yes"></div>
+
+  <div id="z5">
+    <div class="label">First Check-In</div>
+    <div class="line">First check-in: yesterday I held an Agent ID and zero badges; today the badge is mine, streak 1, and I paid nothing but gas.</div>
+  </div>
+
+  <div id="z6">AgentQuest &middot; BSC &middot; Badge #1428 &middot; Streak 1</div>
+</div>
+</body>
+</html>
